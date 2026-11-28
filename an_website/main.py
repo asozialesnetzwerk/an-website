@@ -995,6 +995,7 @@ def main(  # noqa: C901  # pragma: no cover
         body_timeout=3600,
         decompress_request=True,
         max_body_size=1_000_000_000,
+        idle_connection_timeout=30,
         ssl_options=get_ssl_context(config),
         xheaders=behind_proxy,
     )
