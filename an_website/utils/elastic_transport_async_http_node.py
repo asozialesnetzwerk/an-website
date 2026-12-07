@@ -35,7 +35,12 @@ try:
     # pylint: disable-next=ungrouped-imports
     from tornado.curl_httpclient import CurlError
 except ImportError:
-    CurlError = None  # type: ignore[misc, assignment]
+
+    class CurlError(Exception):  # type: ignore[no-redef]
+        """Faked CURL error for when pycurl is not installed."""
+
+        errno: int
+
     pycurl = None  # type: ignore[assignment]
 
 
@@ -69,7 +74,7 @@ class TornadoAsyncNode(BaseAsyncNode):
                     "client_cert": self.config.client_cert,
                     "client_key": self.config.client_key,
                     "ssl_options": self.config.ssl_context,
-                    "use_gzip": self._http_compress,
+                    "decompress_response": self._http_compress,
                     "validate_cert": self.config.verify_certs,
                 },
             )
@@ -112,9 +117,11 @@ class TornadoAsyncNode(BaseAsyncNode):
             )
         except HTTPClientError as e:
             err: TransportError | None = None
-            if CurlError is not None and isinstance(e, CurlError):
-                assert pycurl is not None, "pycurl is present if CurlError is"
-                curl_errno: int = e.errno  # pylint: disable=no-member
+            if isinstance(e, CurlError):
+                assert (
+                    pycurl is not None
+                ), "pycurl is present if we get CurlError"
+                curl_errno: int = e.errno
                 if curl_errno == pycurl.E_COULDNT_CONNECT:
                     err = ESConnectionError("Could not connect to server")
                 elif curl_errno == pycurl.E_OPERATION_TIMEOUTED:
