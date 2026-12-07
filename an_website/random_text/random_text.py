@@ -15,25 +15,14 @@
 
 from dataclasses import dataclass
 from random import Random
-from typing import ClassVar
+from typing import ClassVar, Final
 
-import regex
+from hangman_solver import Language, read_words_with_length
+
+from an_website.random_text.chained_sequences import ChainedSequences
 
 from ..utils.data_parsing import parse_args
 from ..utils.request_handler import APIRequestHandler
-from ..utils.utils import ModuleInfo
-from . import DIR
-
-
-def get_module_info() -> ModuleInfo:
-    """Create and return the ModuleInfo for this module."""
-    return ModuleInfo(
-        handlers=((r"/api/zufaelliger-text", RandomText),),
-        name="Zufälliger Text",
-        description="Generiere zu jedem Request einen zufälligen Text.",
-        path="/api/zufaelliger-text",
-        hidden=True,
-    )
 
 
 @dataclass(slots=True)
@@ -48,15 +37,11 @@ class Arguments:
         self.words = max(0, min(self.words, 2000))
 
 
-WORDS = tuple(
-    (DIR / "words.txt")
-    .read_text(encoding="UTF-8")
-    .replace("sozial", "asozial")
-    .replace("Sozial", "Asozial")
-    .splitlines()
+WORDS: Final = ChainedSequences(
+    read_words_with_length(Language.DeUmlauts, k) for k in range(50)
 )
 
-HTML: str = (
+HTML: Final[str] = (
     "<!DOCTYPE html>"
     '<html lang="de">'
     "<head>"
@@ -68,10 +53,12 @@ HTML: str = (
     "</body>"
     "</html>"
 )
-HTML_BLOCKS: tuple[str, ...] = (
+HTML_BLOCKS: Final[tuple[str, ...]] = (
+    "<p>{p}</p>",
+    "<pre>{p}</pre>",
     "<blockquote>{p}</blockquote>",
     "<code>{p}</code>",
-    "<pre>{p}</pre>",
+    "<p>{p}</p>",
 )
 
 
@@ -81,7 +68,7 @@ def generate_random_word(random: Random, title: bool = False) -> str:
     return word.title() if title else word
 
 
-def generate_random_text(random: Random, length: int, end: str = "") -> str:
+def generate_random_text(random: Random, length: int) -> str:
     """Generate a random text."""
     text: list[str] = []
 
@@ -89,7 +76,7 @@ def generate_random_text(random: Random, length: int, end: str = "") -> str:
 
     for _ in range(length - 1):
         text.append(generate_random_word(random, title=title_next))
-        add_punctuation = not random.randrange(9) and not title_next
+        add_punctuation = not title_next and not random.randrange(9)
         title_next = False
         if add_punctuation:
             text.append(random.choice(".?!.?!,;"))
@@ -100,7 +87,8 @@ def generate_random_text(random: Random, length: int, end: str = "") -> str:
                     continue
         text.append(" ")
 
-    text.extend((generate_random_word(random, title=title_next), end))
+    text.append(generate_random_word(random, title=title_next))
+    text.append(random.choice(".?!"))
 
     return "".join(text)
 
@@ -118,21 +106,16 @@ class RandomText(APIRequestHandler):
         """Handle GET requests to the random text API."""
         # pylint: disable=unused-argument
         random = Random(args.seed or None)
-        text = generate_random_text(random, args.words, end=".")
+        text = generate_random_text(random, args.words)
         if self.content_type == "text/plain":
             return await self.finish(text)
 
-        title = regex.sub(
-            r"[.?!,;]*\s+",
-            " ",
-            generate_random_text(random, random.randint(2, 4)),
+        title = " ".join(
+            generate_random_word(random, title=True)
+            for _ in range(random.randint(2, 4))
         )
         text = "".join(
-            (
-                f"<p>{paragraph}</p>"
-                if random.randrange(3)
-                else random.choice(HTML_BLOCKS).format(p=paragraph)
-            )
+            random.choice(HTML_BLOCKS).format(p=paragraph)
             for paragraph in text.split("\n\n")
         )
         return await self.finish(HTML.format(title=title, text=text))

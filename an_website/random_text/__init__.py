@@ -16,5 +16,18 @@
 from typing import Final
 
 from .. import DIR as ROOT_DIR
+from ..utils.utils import ModuleInfo
+from .random_text import RandomText
 
 DIR: Final = ROOT_DIR / "random_text"
+
+
+def get_module_info() -> ModuleInfo:
+    """Create and return the ModuleInfo for this module."""
+    return ModuleInfo(
+        handlers=((r"/api/zufaelliger-text", RandomText),),
+        name="Zufälliger Text",
+        description="Generiere zu jedem Request einen zufälligen Text.",
+        path="/api/zufaelliger-text",
+        hidden=True,
+    )

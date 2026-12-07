@@ -13,6 +13,10 @@
 
 """The tests for the random text API."""
 
+import pytest
+
+from an_website.random_text.chained_sequences import ChainedSequences
+
 from . import (  # noqa: F401  # pylint: disable=unused-import
     FetchCallable,
     app,
@@ -44,3 +48,35 @@ async def test_random_text_seed(fetch: FetchCallable) -> None:  # noqa: F811
     assert (await fetch(seeded_path, headers={"Accept": "text/html"})).body == (
         await fetch(seeded_path, headers={"Accept": "text/html"})
     ).body
+
+
+def test_chained_sequences() -> None:
+    """Test the ChainedSequences type."""
+    chars = ["a", "b", "c", "d", "e", "f"]
+    seq = ChainedSequences(["abc", "de", "f"])
+
+    assert len(seq) == len(chars)
+
+    for i, ch in enumerate(chars):
+        assert seq[i] == ch
+
+    for i in range(-5, 5):
+        assert seq[i] == chars[i]
+
+    assert list(iter(seq)) == chars
+
+    with pytest.raises(IndexError):
+        # pylint: disable-next=pointless-statement
+        seq[100]
+
+    with pytest.raises(IndexError):
+        # pylint: disable-next=pointless-statement
+        seq[-100]
+
+    with pytest.raises(IndexError):
+        # pylint: disable-next=expression-not-assigned
+        seq[len(seq)]
+
+    with pytest.raises(IndexError):
+        # pylint: disable-next=expression-not-assigned
+        seq[-len(seq) - 1]
