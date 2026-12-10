@@ -21,13 +21,15 @@ from .. import STATIC_DIR
 
 def get_themes() -> Iterable[str]:
     """Get a list of available themes."""
+    yield "default"  # add default to the list of themes
     for file in (STATIC_DIR / "css/themes").iterdir():
         if file.is_file() and file.name.endswith(".css"):
             yield file.name[:-4]
     yield "random"  # add random to the list of themes
 
 
-THEMES: Final[Sequence[str]] = tuple(sorted(get_themes()))
+DEFAULT_THEME: Final[str] = "red"
+THEMES: Final[Sequence[str]] = tuple(get_themes())
 EVIL_THEMES: Final[Set[str]] = frozenset(("lowest_contrast", "slopstrap"))
 NAMED_THEMES: Final[Sequence[tuple[str, str]]] = tuple(
     (theme, theme.replace("_", " ").title())
@@ -35,5 +37,10 @@ NAMED_THEMES: Final[Sequence[tuple[str, str]]] = tuple(
     if theme not in EVIL_THEMES
 )
 RANDOM_THEMES: Final[Sequence[str]] = tuple(
-    theme for theme, _ in NAMED_THEMES if theme not in {"random", "christmas"}
+    theme
+    for theme, _ in NAMED_THEMES
+    if theme not in {"default", "random", "christmas"}
 )
+
+assert DEFAULT_THEME in THEMES
+assert DEFAULT_THEME in set(get_themes())

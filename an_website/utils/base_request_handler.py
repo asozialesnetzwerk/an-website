@@ -74,7 +74,7 @@ from .. import (
 from .decorators import is_authorized
 from .options import ColourScheme, Options
 from .static_file_handling import FILE_HASHES_DICT, fix_static_path
-from .themes import RANDOM_THEMES
+from .themes import DEFAULT_THEME, RANDOM_THEMES
 from .utils import (
     ModuleInfo,
     Permission,
@@ -626,8 +626,10 @@ class BaseRequestHandler(_RequestHandler):
         """Get the theme currently displayed."""
         theme = self.user_settings.theme
 
-        if theme == "default" and self.now.month == 12:
-            return "christmas"
+        if theme == "default":
+            if self.now.month == 12:
+                return "christmas"
+            return DEFAULT_THEME
 
         if theme != "random":
             return theme

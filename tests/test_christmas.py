@@ -29,5 +29,6 @@ async def test_theme_on_main_page(fetch: FetchCallable) -> None:  # noqa: F811
     response = assert_valid_html_response(
         await fetch("/200.html?theme=default"), codes={200}
     )
-    assert b"christmas.css" in response.body
-    assert b"default.css" not in response.body
+    assert b"/christmas.css" in response.body
+    assert b"/default.css" not in response.body
+    assert b"/red.css" not in response.body
