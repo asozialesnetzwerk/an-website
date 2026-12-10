@@ -191,7 +191,7 @@ async def test_setting_stuff_and_saving_to_cookies2(
     fetch: FetchCallable,  # noqa: F811
 ) -> None:
     """Test changing settings with requests with saving to cookie."""
-    xyzzy = "xyzzy"  # nosec: B105:hardcoded_password_string
+    xyzzy = "xyzzy"
     options: tuple[dict[str, str | None], ...] = (
         {
             "access_token": xyzzy,

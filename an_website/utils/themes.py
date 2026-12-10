@@ -41,6 +41,3 @@ RANDOM_THEMES: Final[Sequence[str]] = tuple(
     for theme, _ in NAMED_THEMES
     if theme not in {"default", "random", "christmas"}
 )
-
-assert DEFAULT_THEME in THEMES
-assert DEFAULT_THEME in set(get_themes())
