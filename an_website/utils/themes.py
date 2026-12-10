@@ -30,7 +30,9 @@ def get_themes() -> Iterable[str]:
 
 DEFAULT_THEME: Final[str] = "red"
 THEMES: Final[Sequence[str]] = tuple(get_themes())
-EVIL_THEMES: Final[Set[str]] = frozenset(("lowest_contrast", "slopstrap"))
+EVIL_THEMES: Final[Set[str]] = frozenset(
+    ("epstein", "lowest_contrast", "slopstrap")
+)
 NAMED_THEMES: Final[Sequence[tuple[str, str]]] = tuple(
     (theme, theme.replace("_", " ").title())
     for theme in THEMES

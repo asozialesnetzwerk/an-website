@@ -1,0 +1,6 @@
+@import "blue.css";
+
+/* zero children */
+*:not(:has(*)) {
+    background-color: currentcolor !important;
+}

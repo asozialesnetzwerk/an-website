@@ -22,7 +22,10 @@ build:
 
 [positional-arguments]
 build_css *args:
-    @just esbuild --minify --sourcemap --outbase=style --outdir=an_website/static/css 'style/**/*.css' "$@"
+    @just esbuild --minify --bundle --sourcemap \
+        --outbase=style --outdir=an_website/static/css \
+        '--external:*.woff2' '--external:*.svg' '--external:/static/*' \
+        'style/**/*.css' "$@"
 
 [positional-arguments]
 build_js_debug *args:
