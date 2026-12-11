@@ -66,15 +66,9 @@ function dynLoadOnData(
     startViewTransition(() => {
         updateHtml(data);
 
-        console.log("Slopifying", contentContainer);
-        // slopify if slopstrap is available!
-        (window as unknown as {
-            Slopstrap: undefined | {
-                slopify: undefined | ((a: HTMLElement) => void);
-            };
-        })
-            .Slopstrap
-            ?.slopify?.(contentContainer);
+        for (const fn of window.fixElFns ?? []) {
+            fn(contentContainer);
+        }
     });
 
     return true;

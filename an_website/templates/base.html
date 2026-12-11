@@ -45,7 +45,7 @@
                 <script defer src="{{fix_static('slopstrap.js')}}"></script>
             {% end %}
             {% if theme == "epstein" %}
-                <script defer src="{{fix_static('js/utils/epstein.js')}}"></script>
+                <script defer type="module" src="{{fix_static('js/utils/epstein.js')}}"></script>
             {% end %}
         {% end %}
         {% block head %} {% end %}

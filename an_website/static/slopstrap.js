@@ -883,6 +883,9 @@
     }
   }
 
+  window.fixElFns ??= [];
+  window.fixElFns.push((el) => slopify(el, { includeTestimonials: false, includeMarquee: false }));
+
   // ==========================================================================
   // 📦✨ PUBLIC API SURFACE (CLEAN, MODULAR & ENTERPRISE-READY!) ✨📦
   // ==========================================================================
