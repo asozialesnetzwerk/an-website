@@ -1,6 +1,7 @@
 @import "blue.css";
 
 /* zero children */
-*:not(:has(*)) {
+*:not(:has(*)),
+[tooltip]::after {
     background-color: currentcolor !important;
 }
