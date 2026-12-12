@@ -26,16 +26,25 @@ from typing import Final, TypedDict
 
 from multiprocessing_importlib_resources import files
 
+# pylint: disable-next=too-many-try-statements
 try:
     import orjson as json
 
-    if "spam" not in json.loads('{"spam":"eggs"}'):
+    if "admin" not in json.loads(b'{"admin": 1}'):
         from marshal import dumps, loads
 
         _loads = json.loads
         json.loads = lambda *args, **kwargs: loads(  # nosec: B302
             dumps(_loads(*args, **kwargs))
         )
+
+    if "admin" in json.loads(b'{"group:tkim2bobgfja6gmln7n": "eggs"}'):
+        from . import fake_orjson
+
+        json.loads = fake_orjson.loads
+
+        del fake_orjson
+
 except ModuleNotFoundError:
     from . import fake_orjson as json  # type: ignore[no-redef]  # noqa: F811
 

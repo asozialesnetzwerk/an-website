@@ -23,7 +23,7 @@ from json import JSONDecodeError, dumps as _dumps, loads as _loads
 from typing import Any
 from uuid import UUID
 
-__version__ = "3.8.14"  # TODO: orjson.Fragment
+__version__ = "3.13.0"  # TODO: orjson.Fragment
 
 __all__ = (
     "dumps",
