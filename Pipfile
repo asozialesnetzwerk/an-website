@@ -49,7 +49,9 @@ uvloop = "<2"
 # wrapt has AGENTS.md since https://github.com/GrahamDumpleton/wrapt/commit/99e3107ac40e4d2ac7949555e27cb195ff53010c which is contained in 2.3.0
 # wrapt is required by elastic-apm
 wrapt = "<2.3.0"
-
+# claude usage starts at 4.1.3 i think
+# soupsieve is required by beautifulsoup4
+soupsieve = "<4.1.3"
 
 [dev-packages]
 astroid = {git = "git+https://github.com/asozialesnetzwerk/astroid", ref = "an-website"}
