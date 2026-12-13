@@ -331,11 +331,20 @@ jobs:
           rm *.tar.gz *.whl
           mv an_website-*/* .
           rmdir an_website-*
-      - name: Install requirements
-        run: pip install -r pip-requirements.txt --no-deps
       - name: Install TESTDEPS
         run: pip install -r TESTDEPS.TXT
+      - name: Install requirements
+        run: pip install -r pip-requirements.txt --no-deps
       - name: Run pytest
+        timeout-minutes: 5
+        run: pytest --durations=0 --verbose
+        env:
+          WRONG_QUOTES_API_URL: http://127.0.0.1:5000/api
+          RESTMAIL_HOST: http://localhost:8080
+          REDIS_URL: redis://localhost
+      - name: Uninstall orjson
+        run: pip uninstall orjson
+      - name: Test without orjson
         timeout-minutes: 5
         run: pytest --durations=0 --verbose
         env:
