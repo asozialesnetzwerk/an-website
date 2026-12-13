@@ -16,7 +16,7 @@
 import logging
 import math
 import time
-from typing import Final, TypedDict
+from typing import Final, ReadOnly, TypedDict
 
 import regex
 from elasticsearch import AsyncElasticsearch
@@ -32,10 +32,10 @@ LOGGER: Final = logging.getLogger(__name__)
 
 class AvailabilityDict(TypedDict):  # noqa: D101
     # pylint: disable=missing-class-docstring
-    up: int
-    down: int
-    total: int
-    percentage: None | float
+    up: ReadOnly[int]
+    down: ReadOnly[int]
+    total: ReadOnly[int]
+    percentage: ReadOnly[None | float]
 
 
 def get_module_info() -> ModuleInfo:
@@ -58,13 +58,15 @@ def get_module_info() -> ModuleInfo:
 class EsAvailabilityKwargs(TypedDict):
     """Subset of kwargs to Elasticsearch search."""
 
-    index: str
-    query: dict[str, dict[str, list[dict[str, dict[str, dict[str, str]]]]]]
-    size: int
-    aggs: dict[str, dict[str, dict[str, str]]]
+    index: ReadOnly[str]
+    query: ReadOnly[
+        dict[str, dict[str, list[dict[str, dict[str, dict[str, str]]]]]]
+    ]
+    size: ReadOnly[int]
+    aggs: ReadOnly[dict[str, dict[str, dict[str, str]]]]
 
 
-ES_AVAILABILITY_KWARGS: Final[EsAvailabilityKwargs] = {
+ES_AVAILABILITY_KWARGS: Final[EsAvailabilityKwargs] = {  # noqa: B916
     "index": "heartbeat-*,synthetics-*",
     "query": {
         "bool": {

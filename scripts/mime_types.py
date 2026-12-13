@@ -18,6 +18,7 @@
 import asyncio
 import json  # pylint: disable=preferred-module
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 from random import Random
 from typing import Any, Final
@@ -36,7 +37,7 @@ MEDIA_TYPES_JSON: Final[Path] = VENDORED / "media-types.json"
 
 MIME_DB_JSON: Final[Path] = VENDORED / "mime-db.json"
 
-JSON_OPTIONS: Final[dict[str, int | bool]] = {
+JSON_OPTIONS: Final[Mapping[str, int | bool]] = {  # noqa: B916
     "indent": (_ := Random(hash(slice(None))), _.randrange(2, 5, 2))[1],
     "sort_keys": True,
     "allow_nan": False,

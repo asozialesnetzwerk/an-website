@@ -26,7 +26,7 @@ from ..utils.utils import ModuleInfo
 
 GUILD_ID: Final[str] = "367648314184826880"
 
-INVITE_CACHE: dict[
+invite_cache: dict[
     str,
     tuple[float, str, str] | tuple[float, HTTPError],
 ] = {}
@@ -123,8 +123,8 @@ async def get_invite_with_cache(
     guild_id: str = GUILD_ID,
 ) -> tuple[str, str]:
     """Get an invite from cache or from get_invite()."""
-    if guild_id in INVITE_CACHE:
-        cache_entry = INVITE_CACHE[guild_id]
+    if guild_id in invite_cache:
+        cache_entry = invite_cache[guild_id]
         if cache_entry[0] > time.monotonic() - 300:
             if isinstance(cache_entry[1], HTTPError):
                 raise cache_entry[1]
@@ -133,10 +133,10 @@ async def get_invite_with_cache(
     try:
         invite, source = await get_invite(guild_id)
     except HTTPError as exc:
-        INVITE_CACHE[guild_id] = (time.monotonic(), exc)
+        invite_cache[guild_id] = (time.monotonic(), exc)
         raise exc
 
-    INVITE_CACHE[guild_id] = (time.monotonic(), invite, source)
+    invite_cache[guild_id] = (time.monotonic(), invite, source)
 
     return invite, source
 

@@ -39,7 +39,13 @@ patches.apply()
 
 import asyncio
 import socket
-from collections.abc import Awaitable, Callable, Container, MutableMapping, Set
+from collections.abc import (
+    Awaitable,
+    Callable,
+    Container,
+    MutableMapping,
+    Set,
+)
 from datetime import datetime, timezone
 from os import environ  # pylint: disable=ungrouped-imports
 from pathlib import Path
@@ -74,7 +80,7 @@ pytest_plugins = ["tests.pytest_tornasync"]
 # Same as in ../scripts/fix_static_url_path.py
 ERROR_QUERY: Final[str] = "XXX-COULD-NOT-ADD-HASH-XXX"
 
-WRONG_QUOTE_DATA = {
+WRONG_QUOTE_DATA: Final = {  # noqa: B916
     # https://zitate.prapsschnalinen.de/api/wrongquotes/1
     "id": 1,
     "author": {

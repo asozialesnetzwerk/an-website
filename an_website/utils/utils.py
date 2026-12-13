@@ -16,6 +16,7 @@
 import argparse
 import asyncio
 import bisect
+import builtins
 import contextlib
 import io
 import logging
@@ -40,6 +41,7 @@ from hashlib import sha1
 from importlib.resources.abc import Traversable
 from ipaddress import IPv4Address, IPv6Address, ip_address, ip_network
 from pathlib import Path
+from types import MappingProxyType
 from typing import (
     IO,
     TYPE_CHECKING,
@@ -86,7 +88,7 @@ BUMPSCOSITY_VALUES: Final[tuple[BumpscosityValue, ...]] = get_args(
 
 PRINT = int.from_bytes((ROOT_DIR / "primes.bin").read_bytes(), "big")
 
-IP_HASH_SALT: Final = {
+ip_hash_salt: Final = {
     "date": datetime.now(timezone.utc).date(),
     "hasher": blake3(
         blake3(
@@ -95,31 +97,33 @@ IP_HASH_SALT: Final = {
     ),
 }
 
-SUS_PATHS: Final[Set[str]] = {
-    "/-profiler/phpinfo",
-    "/.aws/credentials",
-    "/.env",
-    "/.env.bak",
-    "/.ftpconfig",
-    "/admin/controller/extension/extension",
-    "/assets/filemanager/dialog",
-    "/assets/vendor/server/php",
-    "/aws.yml",
-    "/boaform/admin/formlogin",
-    "/phpinfo",
-    "/public/assets/jquery-file-upload/server/php",
-    "/root",
-    "/settings/aws.yml",
-    "/uploads",
-    "/vendor/phpunit/phpunit/src/util/php/eval-stdin",
-    "/wordpress",
-    "/wp",
-    "/wp-admin",
-    "/wp-admin/css",
-    "/wp-includes",
-    "/wp-login",
-    "/wp-upload",
-}
+SUS_PATHS: Final[Set[str]] = frozenset(
+    {
+        "/-profiler/phpinfo",
+        "/.aws/credentials",
+        "/.env",
+        "/.env.bak",
+        "/.ftpconfig",
+        "/admin/controller/extension/extension",
+        "/assets/filemanager/dialog",
+        "/assets/vendor/server/php",
+        "/aws.yml",
+        "/boaform/admin/formlogin",
+        "/phpinfo",
+        "/public/assets/jquery-file-upload/server/php",
+        "/root",
+        "/settings/aws.yml",
+        "/uploads",
+        "/vendor/phpunit/phpunit/src/util/php/eval-stdin",
+        "/wordpress",
+        "/wp",
+        "/wp-admin",
+        "/wp-admin/css",
+        "/wp-includes",
+        "/wp-login",
+        "/wp-upload",
+    }
+)
 
 
 class ArgparseNamespace(argparse.Namespace):
@@ -378,15 +382,26 @@ if sys.flags.dev_mode and not pytest_is_running():
         return result
 
 
-EMOJI_MAPPING: Final[Mapping[str, str]] = {
-    "⁉": "⁉",
-    "‼": "‼",
-    "?": "❓",
-    "!": "❗",
-    "-": "➖",
-    "+": "➕",
-    "\U0001F51F": "\U0001F51F",
-}
+if TYPE_CHECKING:
+
+    def freeze_dict[K, V](_d: dict[K, V], /) -> Mapping[K, V]:  # noqa: D103
+        """Freeze a dictionary."""
+
+else:
+    freeze_dict = getattr(builtins, "frozendict", MappingProxyType)
+
+
+EMOJI_MAPPING: Final[Mapping[str, str]] = freeze_dict(
+    {
+        "⁉": "⁉",
+        "‼": "‼",
+        "?": "❓",
+        "!": "❗",
+        "-": "➖",
+        "+": "➕",
+        "\U0001F51F": "\U0001F51F",
+    }
+)
 
 
 async def geoip(
@@ -587,14 +602,14 @@ def hash_ip(
     """Hash an IP address."""
     if isinstance(address, str):
         address = ip_address(address)
-    if IP_HASH_SALT["date"] != (date := datetime.now(timezone.utc).date()):
-        IP_HASH_SALT["hasher"] = blake3(
+    if ip_hash_salt["date"] != (date := datetime.now(timezone.utc).date()):
+        ip_hash_salt["hasher"] = blake3(
             blake3(date.isoformat().encode("ASCII")).digest()
         )
-        IP_HASH_SALT["date"] = date
+        ip_hash_salt["date"] = date
     return hash_bytes(
         address.packed if address else b"",
-        hasher=IP_HASH_SALT["hasher"].copy(),  # type: ignore[attr-defined]
+        hasher=ip_hash_salt["hasher"].copy(),  # type: ignore[attr-defined]
         size=size,
     )
 
@@ -751,7 +766,7 @@ async def run(
     stdin: int | IO[Any] = asyncio.subprocess.DEVNULL,
     stdout: None | int | IO[Any] = asyncio.subprocess.PIPE,
     stderr: None | int | IO[Any] = asyncio.subprocess.PIPE,
-    **kwargs: Any,
+    env: dict[str, str] | None = None,
 ) -> tuple[None | int, bytes, bytes]:
     """Run a programm and return the exit code, stdout and stderr as tuple."""
     proc = await asyncio.create_subprocess_exec(
@@ -760,7 +775,7 @@ async def run(
         stdin=stdin,
         stdout=stdout,
         stderr=stderr,
-        **kwargs,
+        env=env,
     )
     output = await proc.communicate()
     return proc.returncode, *output

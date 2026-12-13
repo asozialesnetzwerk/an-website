@@ -15,7 +15,7 @@
 
 import builtins
 import email.utils
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Final
@@ -25,7 +25,7 @@ import regex
 
 from .. import DIR as ROOT_DIR
 from ..utils.fix_static_path_impl import hash_file
-from ..utils.utils import name_to_id, replace_umlauts, size_of_file
+from ..utils.utils import freeze_dict, name_to_id, replace_umlauts, size_of_file
 
 DIR: Final = ROOT_DIR / "soundboard"
 with (DIR / "info.json").open("r", encoding="UTF-8") as file:
@@ -227,7 +227,7 @@ class SoundInfo(Info):
 
 all_sounds: list[SoundInfo] = []
 main_page_info: list[Info] = []
-PERSON_SOUNDS: Final[dict[str, list[SoundInfo]]] = {}
+person_sounds: dict[str, list[SoundInfo]] = {}
 
 for book_info in info["bücher"]:
     book = Book[book_info["name"]]
@@ -244,10 +244,11 @@ for book_info in info["bücher"]:
             sound_info = SoundInfo(file_text, book, chapter, person)
             all_sounds.append(sound_info)
             main_page_info.append(sound_info)
-            PERSON_SOUNDS.setdefault(person_short, []).append(sound_info)
+            person_sounds.setdefault(person_short, []).append(sound_info)
 
-# convert to tuple for immutability
-ALL_SOUNDS: Final[tuple[SoundInfo, ...]] = tuple(all_sounds)
-MAIN_PAGE_INFO: Final[tuple[Info, ...]] = tuple(main_page_info)
+# convert to immutable types
+ALL_SOUNDS: Final[Sequence[SoundInfo]] = tuple(all_sounds)
+MAIN_PAGE_INFO: Final[Sequence[Info]] = tuple(main_page_info)
+PERSON_SOUNDS: Final[Mapping[str, list[SoundInfo]]] = freeze_dict(person_sounds)
 
-del all_sounds, main_page_info
+del all_sounds, main_page_info, person_sounds

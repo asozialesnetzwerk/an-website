@@ -29,7 +29,7 @@ from typing import Final
 from .. import STATIC_DIR, pytest_is_running
 from ..utils.fix_static_path_impl import recurse_directory
 from ..utils.request_handler import HTMLRequestHandler
-from ..utils.utils import ModuleInfo
+from ..utils.utils import ModuleInfo, freeze_dict
 
 LOGGER: Final = logging.getLogger(__name__)
 
@@ -50,14 +50,16 @@ def get_module_info() -> ModuleInfo:
 
 
 LICENSE_COMMENT_START: Final = "// @license "
-LICENSES: Final[Mapping[str, str]] = {
-    "magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt": (
-        "https://www.gnu.org/licenses/agpl-3.0.html"
-    ),
-    "magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&dn=expat.txt": (
-        "https://www.jclark.com/xml/copying.txt"
-    ),
-}
+LICENSES: Final[Mapping[str, str]] = freeze_dict(
+    {
+        "magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt": (  # noqa: B950
+            "https://www.gnu.org/licenses/agpl-3.0.html"
+        ),
+        "magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&dn=expat.txt": (
+            "https://www.jclark.com/xml/copying.txt"
+        ),
+    }
+)
 
 
 @cache

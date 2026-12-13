@@ -21,8 +21,8 @@ from collections.abc import Collection, Iterable, Set
 from pathlib import Path
 from typing import Final, override
 
-IGNORED_EXTENSIONS: Final[Set[str]] = {"map"}
-BINARY: Final[Set[str]] = {"mp3", "png", "jpg", "woff2", "jxl"}
+IGNORED_EXTENSIONS: Final[Set[str]] = frozenset({"map"})
+BINARY: Final[Set[str]] = frozenset({"mp3", "png", "jpg", "woff2", "jxl"})
 
 
 type CompressionResult = tuple[Path, float, bool]

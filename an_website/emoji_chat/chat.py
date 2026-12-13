@@ -80,7 +80,7 @@ async def subscribe_to_redis_channel(
                 channel == REDIS_CHANNEL
             ):
                 await asyncio.gather(
-                    *[conn.write_message(data) for conn in OPEN_CONNECTIONS]
+                    *[conn.write_message(data) for conn in open_connections]
                 )
             case {
                 "type": "subscribe",
@@ -301,7 +301,7 @@ class APIChatHandler(ChatHandler, APIRequestHandler):
         )
 
 
-OPEN_CONNECTIONS: list[ChatWebSocketHandler] = []
+open_connections: list[ChatWebSocketHandler] = []
 
 
 class ChatWebSocketHandler(WebSocketHandler, ChatHandler):
@@ -312,8 +312,8 @@ class ChatWebSocketHandler(WebSocketHandler, ChatHandler):
 
     def on_close(self) -> None:  # noqa: D102
         LOGGER.info("WebSocket closed")
-        OPEN_CONNECTIONS.remove(self)
-        for conn in OPEN_CONNECTIONS:
+        open_connections.remove(self)
+        for conn in open_connections:
             conn.send_users()
 
     def on_message(self, message: str | bytes) -> Awaitable[None] | None:
@@ -349,8 +349,8 @@ class ChatWebSocketHandler(WebSocketHandler, ChatHandler):
         )
 
         self.connection_time = get_ms_timestamp()
-        OPEN_CONNECTIONS.append(self)
-        for conn in OPEN_CONNECTIONS:
+        open_connections.append(self)
+        for conn in open_connections:
             conn.send_users()
 
         await self.send_messages()
@@ -422,7 +422,7 @@ class ChatWebSocketHandler(WebSocketHandler, ChatHandler):
                             "name": conn.name,
                             "joined_at": conn.connection_time,
                         }
-                        for conn in OPEN_CONNECTIONS
+                        for conn in open_connections
                     ],
                 }
             )

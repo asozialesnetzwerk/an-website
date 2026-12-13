@@ -19,7 +19,6 @@ Only to inform, not to brag.
 
 import shutil
 import sys
-from collections.abc import Mapping
 from ctypes import c_char
 from multiprocessing import Array
 from typing import Final
@@ -36,7 +35,7 @@ SCREENFETCH: Final = (
     traversable_to_file(ROOT_DIR / "vendored" / "screenfetch").as_posix(),
 )
 UWUFETCH_PATH: Final = shutil.which("uwufetch")
-ENV: Final[Mapping[str, str]] = {
+ENV: Final[dict[str, str]] = {  # this has to be a dict. # noqa: B916
     "USER": NAME,
     "SHELL": (
         f"{sys.implementation.name}{'.'.join(str(_) for _ in sys.version_info[:3])}"

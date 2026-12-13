@@ -30,8 +30,8 @@ REPO_ROOT: Final[str] = dirname(dirname(normpath(__file__)))
 HUMANS_TXT: Final[Path] = Path(REPO_ROOT, "an_website/static/humans.txt")
 
 # edit these 3 and .mailmap to change humans.txt
-BOTS: Final[Set[str]] = {"Bot", "ImgBotApp", "snyk-bot"}
-MAINTAINERS: Final[Mapping[str, Mapping[str, str]]] = {
+BOTS: Final[Set[str]] = frozenset({"Bot", "ImgBotApp", "snyk-bot"})
+MAINTAINERS: Final[Mapping[str, Mapping[str, str]]] = {  # noqa: B916
     "Joshix": {
         "Location": "NRW, Germany",
         "Email": "joshix@asozial.org",
@@ -43,7 +43,7 @@ MAINTAINERS: Final[Mapping[str, Mapping[str, str]]] = {
         "__role": "Backend developer",
     },
 }
-CONTRIBUTORS: Final[Mapping[str, Mapping[str, str]]] = {
+CONTRIBUTORS: Final[Mapping[str, Mapping[str, str]]] = {  # noqa: B916
     "Jimi": {"__role": "README destroyer"},
     "h4ckerle": {"__role": "CSS wizard"},
 }

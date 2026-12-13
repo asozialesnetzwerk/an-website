@@ -27,7 +27,13 @@ import traceback
 import uuid
 from asyncio import Future
 from base64 import b64decode
-from collections.abc import Awaitable, Callable, Coroutine, Mapping
+from collections.abc import (
+    Awaitable,
+    Callable,
+    Container,
+    Coroutine,
+    Mapping,
+)
 from contextvars import ContextVar
 from datetime import date, datetime, timedelta, timezone, tzinfo
 from functools import cached_property, partial, reduce
@@ -93,14 +99,16 @@ from .utils import (
 
 LOGGER: Final = logging.getLogger(__name__)
 
-TEXT_CONTENT_TYPES: Final[set[str]] = {
-    "application/javascript",
-    "application/json",
-    "application/vnd.asozial.dynload+json",
-    "application/x-ndjson",
-    "application/xml",
-    "application/yaml",
-}
+TEXT_CONTENT_TYPES: Final[Container[str]] = frozenset(
+    {
+        "application/javascript",
+        "application/json",
+        "application/vnd.asozial.dynload+json",
+        "application/x-ndjson",
+        "application/xml",
+        "application/yaml",
+    }
+)
 
 CLACKS_OVERHEADS = (
     "GNU Aaron Swartz",

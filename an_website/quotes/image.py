@@ -34,6 +34,8 @@ from PIL.Image import new as create_empty_image
 from tornado.web import HTTPError
 from typed_stream import Stream
 
+from an_website.utils.utils import freeze_dict
+
 from .. import EPOCH
 from ..utils import static_file_handling
 from ..utils.emoji import (
@@ -76,27 +78,29 @@ EMOJI_FONT: Final = ImageFont.truetype(
 
 del _TEXT_FONT_BYTES, _EMOJI_FONT_BYTES
 
-FILE_EXTENSIONS: Final[Mapping[str, str]] = {
-    "bmp": "bmp",
-    "gif": "gif",
-    "jfif": "jpeg",
-    "jpe": "jpeg",
-    "jpeg": "jpeg",
-    "jpg": "jpeg",
-    "jxl": "jxl",
-    "pdf": "pdf",
-    "png": "png",
-    # "ppm": "ppm",
-    # "sgi": "sgi",
-    "spi": "spider",
-    "spider": "spider",
-    "tga": "tga",
-    "tiff": "tiff",
-    "txt": "txt",
-    "webp": "webp",
-    "qoi": "qoi",
-    **({"xlsx": "xlsx"} if to_excel else {}),
-}
+FILE_EXTENSIONS: Final[Mapping[str, str]] = freeze_dict(
+    {
+        "bmp": "bmp",
+        "gif": "gif",
+        "jfif": "jpeg",
+        "jpe": "jpeg",
+        "jpeg": "jpeg",
+        "jpg": "jpeg",
+        "jxl": "jxl",
+        "pdf": "pdf",
+        "png": "png",
+        # "ppm": "ppm",
+        # "sgi": "sgi",
+        "spi": "spider",
+        "spider": "spider",
+        "tga": "tga",
+        "tiff": "tiff",
+        "txt": "txt",
+        "webp": "webp",
+        "qoi": "qoi",
+        **({"xlsx": "xlsx"} if to_excel else {}),
+    }
+)
 
 CONTENT_TYPES: Final[Mapping[str, str]] = ChainMap(
     {
@@ -107,9 +111,9 @@ CONTENT_TYPES: Final[Mapping[str, str]] = ChainMap(
     static_file_handling.CONTENT_TYPES,  # type: ignore[arg-type]
 )
 
-CONTENT_TYPE_FILE_TYPE_MAPPING: Final[Mapping[str, str]] = {
-    CONTENT_TYPES[ext]: ext for ext in FILE_EXTENSIONS.values()
-}
+CONTENT_TYPE_FILE_TYPE_MAPPING: Final[Mapping[str, str]] = freeze_dict(
+    {CONTENT_TYPES[ext]: ext for ext in FILE_EXTENSIONS.values()}
+)
 IMAGE_CONTENT_TYPES: Final[Set[str]] = frozenset(CONTENT_TYPE_FILE_TYPE_MAPPING)
 IMAGE_CONTENT_TYPES_WITHOUT_TXT: Final[tuple[str, ...]] = tuple(
     sorted(IMAGE_CONTENT_TYPES - {"text/plain"}, key="image/gif".__ne__)

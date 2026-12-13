@@ -34,7 +34,7 @@ from tornado import httputil, iostream
 from tornado.web import GZipContentEncoding, HTTPError
 from typed_stream import Stream
 
-from an_website.utils.utils import size_of_file
+from an_website.utils.utils import freeze_dict, size_of_file
 
 from .base_request_handler import _RequestHandler
 from .static_file_handling import content_type_from_path
@@ -48,9 +48,9 @@ ENCODINGS: Final[Sequence[tuple[str, Encoding]]] = (
     ("zstd", "zst"),
     ("gzip", "gz"),
 )
-REVERSE_ENCODINGS_MAP: Mapping[Encoding, str] = {
-    value: key for key, value in ENCODINGS
-}
+REVERSE_ENCODINGS_MAP: Mapping[Encoding, str] = freeze_dict(
+    {value: key for key, value in ENCODINGS}
+)
 
 
 class TraversableStaticFileHandler(_RequestHandler):

@@ -28,31 +28,31 @@ def test_calculate_uptime() -> None:
 
 def test_get_availability_dict() -> None:
     """Test the get_availability_dict function."""
-    assert uptime.get_availability_dict(10, 90) == {
+    assert uptime.get_availability_dict(10, 90) == {  # type: ignore[comparison-overlap]
         "up": 10,
         "down": 90,
         "total": 100,
         "percentage": 10.0,
     }
-    assert uptime.get_availability_dict(90, 10) == {
+    assert uptime.get_availability_dict(90, 10) == {  # type: ignore[comparison-overlap]
         "up": 90,
         "down": 10,
         "total": 100,
         "percentage": 90.0,
     }
-    assert uptime.get_availability_dict(50, 50) == {
+    assert uptime.get_availability_dict(50, 50) == {  # type: ignore[comparison-overlap]
         "up": 50,
         "down": 50,
         "total": 100,
         "percentage": 50.0,
     }
-    assert uptime.get_availability_dict(42, 0) == {
+    assert uptime.get_availability_dict(42, 0) == {  # type: ignore[comparison-overlap]
         "up": 42,
         "down": 0,
         "total": 42,
         "percentage": 100.0,
     }
-    assert uptime.get_availability_dict(0, 0) == {
+    assert uptime.get_availability_dict(0, 0) == {  # type: ignore[comparison-overlap]
         "up": 0,
         "down": 0,
         "total": 0,

@@ -43,7 +43,7 @@ TROVE_CLASSIFIERS = "trove-classifiers"
 TIME_MACHINE = "time-machine"
 ZOPFLIPY = "zopflipy"
 
-WHEEL_BUILD_DEPS: Set[str] = {TIME_MACHINE}
+WHEEL_BUILD_DEPS: Set[str] = frozenset({TIME_MACHINE})
 
 filterwarnings("ignore", "", UserWarning, "setuptools.dist")
 _IncludePackageDataAbuse.warn = lambda *_: None
