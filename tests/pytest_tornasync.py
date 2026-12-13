@@ -117,6 +117,8 @@ def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
         if (_l := funcargs.get("io_loop")) is not None:
             assert _l is loop
 
+        assert asyncio.get_event_loop() is loop
+
         future = run_with_timeout(
             pyfuncitem.obj(**testargs), timeout=_get_timeout(pyfuncitem)
         )

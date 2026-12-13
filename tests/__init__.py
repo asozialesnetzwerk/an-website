@@ -129,7 +129,9 @@ def pytest_sessionfinish(*_: object) -> None:
 
 
 @pytest.fixture
-def app() -> Application:  # pylint: disable=too-complex
+def app(  # pylint: disable=too-complex
+    io_loop: asyncio.AbstractEventLoop,
+) -> Application:
     """Create the application."""
     assert NAME.endswith("-test")
 
@@ -152,22 +154,22 @@ def app() -> Application:  # pylint: disable=too-complex
     es = elasticsearch_setup.setup_elasticsearch(app)
     redis = main.setup_redis(app)
 
-    loop = asyncio.get_event_loop()
-
     if REDIS_INFO:
         assert redis
-        app.settings["_REDIS_CHANNEL_TASK"] = loop.create_task(
+        app.settings["_REDIS_CHANNEL_TASK"] = io_loop.create_task(
             subscribe_to_redis_channel(app, None)
         )
 
     if es:
         try:
-            loop.run_until_complete(es.transport.perform_request("HEAD", "/"))
+            io_loop.run_until_complete(
+                es.transport.perform_request("HEAD", "/")
+            )
         except Exception:  # pylint: disable=broad-except
             EVENT_ELASTICSEARCH.clear()
         else:
             if not EVENT_ELASTICSEARCH.is_set():
-                loop.run_until_complete(
+                io_loop.run_until_complete(
                     elasticsearch_setup.setup_elasticsearch_configs(
                         es, app.settings["ELASTICSEARCH_PREFIX"]
                     )
@@ -176,12 +178,12 @@ def app() -> Application:  # pylint: disable=too-complex
 
     if redis:
         try:
-            loop.run_until_complete(redis.ping())
+            io_loop.run_until_complete(redis.ping())
         except Exception:  # pylint: disable=broad-except
             EVENT_REDIS.clear()
         else:
             if not EVENT_REDIS.is_set():
-                loop.run_until_complete(
+                io_loop.run_until_complete(
                     redis.setex(
                         (
                             f"{app.settings.get('REDIS_PREFIX')}:quote-of-the-day:"

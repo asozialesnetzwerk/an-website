@@ -343,7 +343,7 @@ jobs:
           RESTMAIL_HOST: http://localhost:8080
           REDIS_URL: redis://localhost
       - name: Uninstall orjson
-        run: pip uninstall orjson
+        run: pip uninstall -y orjson
       - name: Test without orjson
         timeout-minutes: 5
         run: pytest --durations=0 --verbose
