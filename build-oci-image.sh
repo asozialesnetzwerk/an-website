@@ -24,7 +24,7 @@ REVISION=$(cat REVISION.TXT)
 
 TIMESTAMP=$(python3 -c "from datetime import datetime; print(int(datetime.fromisoformat(\"$(cat TIMESTMP.TXT || true)\").timestamp()))")
 
-DESCRIPTION="${DESCRIPTION:-podman run --detach --name ${IMAGE_NAME} --network slirp4netns:port_handler=slirp4netns --publish ${EXTERNAL_PORT}:${INTERNAL_PORT} --volume .:/data:z IMAGE}"
+DESCRIPTION="${DESCRIPTION:-podman run --detach --name ${IMAGE_NAME} --publish ${EXTERNAL_PORT}:${INTERNAL_PORT} --volume .:/data:z IMAGE}"
 
 buildah build \
   --network=host \
