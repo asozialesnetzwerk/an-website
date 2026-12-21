@@ -5,23 +5,21 @@ services:
     command:
       - --redis-port=6379
       - --redis-host=redis
-      - --unix-socket-path=/run
+      - --port=8080
     restart: always
     volumes:
       - .:/data
-      - sockets:/run
     depends_on:
       - redis
     networks:
-      default: {}
+      website: {}
       redis: {}
 
   static-files:
     image: ghcr.io/asozialesnetzwerk/an-website-static-files:dev
     restart: always
-    networks: {}
-    volumes:
-      - sockets:/run
+    networks:
+      files: {}
 
   redis:
     image: ghcr.io/asozialesnetzwerk/redis-cell:nightly-alpine
@@ -30,23 +28,30 @@ services:
     networks:
       redis: {}
 
-  nginx:
-    build:
-      no_cache: true
-      dockerfile: ./nginx.Containerfile
+  caddy:
+    image: ghcr.io/asozialesnetzwerk/an-website-reverse-proxy:dev
+    environment:
+      DOMAIN: http://localhost:1610
+      STATIC_FILES: static-files
+      AN_WEBSITE: an-website:8080
     ports:
       - 1610:1610
+    networks:
+      - website
+      - files
     depends_on:
       - an-website
       - static-files
     volumes:
-      - sockets:/run
+      - caddy_data:/data
 
 volumes:
   redis-data: {}
-  sockets: {}
+  caddy_data: {}
 
 networks:
-  default: {}
+  website: {}
+  files:
+    internal: true
   redis:
     internal: true

@@ -1118,6 +1118,175 @@ jobs:
             [ "$(curl -sSf --unix-socket ./lighttpd.sock --compressed "$url" | sha256sum)" = "$(cat "$url" | sha256sum)" ]
           done 3< <(get_files0)
 
+  build-reverse-proxy-oci-image:
+    name: Build ${{ matrix.os.arch }} reverse-proxy OCI image
+    strategy:
+      matrix:
+        os:
+          - label: ubuntu-26.04
+            arch: x86_64
+          - label: ubuntu-26.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.os.label }}
+    needs:
+      - build-oci-image
+    permissions:
+      packages: write
+    steps:
+      - name: Download youki
+        run: |
+          wget "https://github.com/youki-dev/youki/releases/download/v${VERSION}/youki-${VERSION}-${{ matrix.os.arch }}-musl.tar.gz"
+          tar xOf "youki-${VERSION}-${{ matrix.os.arch }}-musl.tar.gz" youki > /opt/youki
+          rm -f "youki-${VERSION}-${{ matrix.os.arch }}-musl.tar.gz"
+          chmod +x /opt/youki
+        env:
+          VERSION: 0.6.0
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: 3.14
+      - name: Install Setuptools
+        run: pip install "setuptools==80.10.2"
+      - name: Download source distribution
+        uses: actions/download-artifact@v8
+        with:
+          name: artifact
+      - name: Extract source distribution
+        run: |
+          tar xvf *.tar.gz
+      - name: Build image
+        run: |
+          cd an_website-*/
+          sudo env 'BASE_IMAGE=docker.io/library/caddy:2.11.9-alpine' "DESCRIPTION=For use in combination with the other images." 'TITLE=an-website reverse proxy' 'IMAGE_NAME=an-website-reverse-proxy' ./build-oci-image.sh --runtime /opt/youki -f caddy.Containerfile -t reverse-proxy
+          cd ..
+          sudo buildah inspect reverse-proxy
+      - name: Save image
+        run: sudo buildah push --all --format=oci --compression-format=zstd:chunked --compression-level=20 reverse-proxy "oci-archive:reverse-proxy-${{ matrix.os.arch }}.tar"
+      - name: Upload as build artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: reverse-proxy-${{ matrix.os.arch }}
+          path: reverse-proxy-${{ matrix.os.arch }}.tar
+
+  combine-reverse-proxy-oci-images:
+    name: Combine reverse proxy OCI images
+    runs-on: ubuntu-26.04
+    needs:
+      - build-reverse-proxy-oci-image
+    permissions:
+      packages: write
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v8
+        with:
+          pattern: reverse-proxy-*
+          merge-multiple: true
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: 3.14
+      - name: Create manifest with annotations
+        shell: python
+        run: |
+          import json, subprocess, sys
+
+          def run(command: list[str]) -> str:
+            print("+", *command, file=sys.stderr, flush=True)
+            return subprocess.run(command, check=True, text=True, stdout=subprocess.PIPE).stdout.strip()
+
+          image = run(["sudo", "buildah", "pull", "oci-archive:reverse-proxy-x86_64.tar"])
+
+          manifest = json.loads(run(["sudo", "buildah", "inspect", image]))
+
+          annotations = []
+
+          for (key, value) in manifest["ImageAnnotations"].items():
+            if not key.startswith("org.opencontainers.image."):
+              continue
+            if key == "org.opencontainers.image.base.digest":
+              continue
+            annotations.extend(["--annotation", f"{key}={value}"])
+
+          print(run(["sudo", "buildah", "manifest", "create", *annotations, "reverse-proxy"]))
+      - name: Add images to manifest
+        run: |
+          set -x
+          for file in reverse-proxy-*
+          do
+            sudo buildah pull "oci-archive:$file"
+            sudo buildah manifest add reverse-proxy "oci-archive:$file"
+          done
+      - name: Push manifest
+        run: sudo buildah manifest push --compression-level 20 --add-compression zstd:chunked --compression-format zstd:chunked --all reverse-proxy "oci-archive:oci-archive.tar"
+      - name: Upload as build artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: reverse-proxy-oci-image
+          path: oci-archive.tar
+
+  test-reverse-proxy-oci-image:
+    name: Test the ${{ matrix.os.arch }} reverse-proxy OCI image
+    runs-on: ${{ matrix.os.label }}
+    strategy:
+      matrix:
+        os:
+          - label: ubuntu-26.04
+            arch: x86_64
+          - label: ubuntu-26.04-arm
+            arch: aarch64
+    permissions:
+      contents: read
+    needs:
+      - combine-oci-images
+      - combine-static-files-oci-images
+      - combine-reverse-proxy-oci-images
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: oci-image-alpine
+      - name: Move oci-archive
+        run: mv oci-archive.tar an-website.tar
+      - name: Download artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: static-files-oci-image
+      - run: mv oci-archive.tar static-files.tar
+      - name: Download artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: reverse-proxy-oci-image
+      - run: mv oci-archive.tar reverse-proxy.tar
+      - name: Test reverse proxys
+        timeout-minutes: 5
+        run: |
+          set -xeu
+
+          podman run --rm -dp 8888:8888 oci-archive:an-website.tar
+          podman run --rm -dp 8889:80 oci-archive:static-files.tar
+
+          while ! nc -q1 127.0.0.1 8888 < /dev/null > /dev/null 2>&1; do
+            sleep 1
+          done
+          while ! nc -q1 127.0.0.1 8889 < /dev/null > /dev/null 2>&1; do
+            sleep 1
+          done
+
+          podman run --rm -dp 7777:7777 \
+            -e DOMAIN=localhost:7777 \
+            -e AN_WEBSITE=host.containers.internal:8888 \
+            -e STATIC_FILES=host.containers.internal:8889 \
+            oci-archive:reverse-proxy.tar
+
+          while ! nc -q1 127.0.0.1 7777 < /dev/null > /dev/null 2>&1; do
+            sleep 1
+          done
+
+          sleep 10
+
+          # curl -sSf http://localhost:7777/api/ping
+          curl -sSf http://localhost:7777/static/humans.txt
+
   push-oci-image:
     name: Push ${{ matrix.variant.name }} OCI image
     runs-on: ubuntu-26.04
@@ -1126,6 +1295,7 @@ jobs:
       - test-building-oci-image-from-git
       - test-running-oci-image
       - test-static-files-oci-image
+      - test-reverse-proxy-oci-image
       - version
     if: github.event_name == 'push' || github.event_name == 'schedule'
     permissions:
@@ -1138,6 +1308,10 @@ jobs:
             artifact: static-files-oci-image
             tag-suffix: ''
             image-name-suffix: '-static-files'
+          - name: reverse proxy
+            artifact: reverse-proxy-oci-image
+            tag-suffix: ''
+            image-name-suffix: '-reverse-proxy'
           - distro: Alpine
             artifact: oci-image-alpine
             tag-suffix: -alpine

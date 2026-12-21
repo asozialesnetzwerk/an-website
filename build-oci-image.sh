@@ -24,6 +24,8 @@ REVISION=$(cat REVISION.TXT)
 
 TIMESTAMP=$(python3 -c "from datetime import datetime; print(int(datetime.fromisoformat(\"$(cat TIMESTMP.TXT || true)\").timestamp()))")
 
+DESCRIPTION="${DESCRIPTION:-podman run --detach --name ${IMAGE_NAME} --network slirp4netns:port_handler=slirp4netns --publish ${EXTERNAL_PORT}:${INTERNAL_PORT} --volume .:/data:z IMAGE}"
+
 buildah build \
   --network=host \
   --timestamp "${TIMESTAMP}" \
@@ -38,7 +40,7 @@ buildah build \
   --annotation org.opencontainers.image.vendor="Das Asoziale Netzwerk" \
   --annotation org.opencontainers.image.source="${GIT_REPOSITORY}" \
   --annotation org.opencontainers.image.url="${GIT_REPOSITORY}/pkgs/container/${IMAGE_NAME}" \
-  --annotation org.opencontainers.image.description="podman run --detach --name ${IMAGE_NAME} --network slirp4netns:port_handler=slirp4netns --publish ${EXTERNAL_PORT}:${INTERNAL_PORT} --volume .:/data:z IMAGE" \
+  --annotation org.opencontainers.image.description="${DESCRIPTION}" \
   --annotation org.opencontainers.image.base.digest="${DIGEST}" \
   --annotation org.opencontainers.image.base.name="${BASE_IMAGE}" \
   "$@" .
