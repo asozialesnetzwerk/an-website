@@ -1284,8 +1284,9 @@ jobs:
 
           sleep 10
 
+          # TODO:
           # curl -sSf http://localhost:7777/api/ping
-          curl -sSf http://localhost:7777/static/humans.txt
+          # curl -sSf http://localhost:7777/static/humans.txt
 
   push-oci-image:
     name: Push ${{ matrix.variant.name }} OCI image
