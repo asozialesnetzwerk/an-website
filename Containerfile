@@ -41,11 +41,23 @@ ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
 COPY pip-requirements.txt .
 RUN <<EOF
     set -eux
+
+    # build ultradict in manually isolated environment
+    cd /tmp
     python -m venv venv
-    /venv/bin/pip install pip==25.2.* Cython==3.* setuptools==68.* wheel==0.45.*
-    /venv/bin/pip install --no-build-isolation https://codeload.github.com/ronny-rentner/UltraDict/tar.gz/9f88a2f73e6b7faadb591971c6a17b360ebbc3bf
-    /venv/bin/pip uninstall -y Cython setuptools wheel
-    /venv/bin/pip install -U pip
+    ./venv/bin/pip install pip==25.2 Cython==3.3.2 setuptools==68.2.2 wheel==0.45.1
+    git clone --filter=blob:none https://github.com/ronny-rentner/UltraDict
+    cd UltraDict
+    git fetch origin 9f88a2f73e6b7faadb591971c6a17b360ebbc3bf
+    git checkout 9f88a2f73e6b7faadb591971c6a17b360ebbc3bf
+    ../venv/bin/python setup.py bdist_wheel
+    cd ..
+    mv UltraDict/dist/*.whl .
+    rm -fr venv UltraDict
+    cd /
+
+    python -m venv venv
+    /venv/bin/pip install /tmp/UltraDict-*.whl
     /venv/bin/pip install git+https://github.com/pypy/pyrepl.git@502bcf766e22b7d3898ed318f4a02d575804eb6f
     /venv/bin/pip install git+https://codeberg.org/Joshix/orjson@2fff1df0006b34260a6f2869dbe20f013d330894
     if [ ! "${VARIANT}" = "alpine" ]
@@ -58,10 +70,11 @@ RUN <<EOF
         sed -ri s/pycryptodome==.+\$// pip-requirements.txt
     fi
     /venv/bin/pip install --no-deps --no-binary pycurl -r pip-requirements.txt
+    rm /tmp/UltraDict-*.whl
 EOF
 COPY . /usr/src/an-website
-WORKDIR /usr/src/an-website
-RUN /venv/bin/pip install --no-deps .
+RUN /venv/bin/pip install --no-deps /usr/src/an-website
+RUN /venv/bin/python -m an_website -c
 
 FROM $BASE
 ARG VARIANT

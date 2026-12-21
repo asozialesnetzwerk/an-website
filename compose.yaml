@@ -1,50 +1,42 @@
 name: an-website
 services:
   an-website:
-    image: ghcr.io/asozialesnetzwerk/an-website:dev-alpine
+    build:
+      dockerfile: Containerfile
     command:
+      - --port=8080
       - --redis-port=6379
       - --redis-host=redis
-      - --unix-socket-path=/run
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
     restart: always
+    ports:
+      - 8080:8080
     volumes:
       - .:/data
-      - sockets:/run
     depends_on:
       - redis
     networks:
       default: {}
       redis: {}
 
-  static-files:
-    image: ghcr.io/asozialesnetzwerk/an-website-static-files:dev
-    restart: always
-    networks: {}
-    volumes:
-      - sockets:/run
-
   redis:
     image: ghcr.io/asozialesnetzwerk/redis-cell:nightly-alpine
+    restart: always
     volumes:
       - redis-data:/data
     networks:
       redis: {}
-
-  nginx:
-    build:
-      no_cache: true
-      dockerfile: ./example-configurations/nginx.Containerfile
-    ports:
-      - 1610:1610
-    depends_on:
-      - an-website
-      - static-files
-    volumes:
-      - sockets:/run
-
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 volumes:
   redis-data: {}
-  sockets: {}
 
 networks:
   default: {}

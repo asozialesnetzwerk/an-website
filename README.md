@@ -52,6 +52,10 @@ You need:
 
 (`-Xdev` enables development mode)
 
+Or using Containers:
+
+- `docker compose up --build`
+
 ## How to run (production)
 
 ### Container
@@ -77,12 +81,8 @@ podman run --rm --pull=newer \
     ghcr.io/asozialesnetzwerk/redis-cell:nightly
 ```
 
-You can also try the experimental and untested docker compose approach which
-starts the website on port 1610:
-
-```sh
-docker compose up
-```
+You can also try the experimental and untested docker compose using the
+[production.compose.yaml](./example-configurations/production.compose.yaml).
 
 ### Linux
 

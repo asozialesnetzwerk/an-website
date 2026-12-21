@@ -507,9 +507,10 @@ jobs:
     needs:
       - run-tests-in-oci-image
       - sdist-tests
-      - test-source-tarball
-      - test-running-oci-image
+      - test-building-oci-image-from-git
       - test-distribution
+      - test-running-oci-image
+      - test-source-tarball
       - test-zipapp
       - tests
       - version
@@ -548,8 +549,9 @@ jobs:
     needs:
       - run-tests-in-oci-image
       - sdist-tests
-      - test-running-oci-image
+      - test-building-oci-image-from-git
       - test-distribution
+      - test-running-oci-image
       - test-source-tarball
       - tests
     if: github.event_name == 'schedule' || (github.ref_type == 'tag' && github.event_name == 'push')
@@ -579,9 +581,10 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'schedule'
     needs:
       - sdist-tests
+      - test-building-oci-image-from-git
       - test-distribution
-      - tests
       - test-source-tarball
+      - tests
       - version
     permissions: {}
     steps:
@@ -692,6 +695,17 @@ jobs:
       - name: Deploy GitHub Pages site
         id: deployment
         uses: actions/deploy-pages@v4
+
+  test-building-oci-image-from-git:
+    name: Test building OCI image from git
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Build using podman
+        run: podman build .
+      - name: Build using docker
+        run: docker build -f Containerfile .
 
   build-oci-image:
     name: Build ${{ matrix.os.arch }} ${{ matrix.variant.distro }} OCI image
@@ -1109,6 +1123,7 @@ jobs:
     runs-on: ubuntu-26.04
     needs:
       - run-tests-in-oci-image
+      - test-building-oci-image-from-git
       - test-running-oci-image
       - test-static-files-oci-image
       - version
