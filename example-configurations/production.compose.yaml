@@ -39,6 +39,14 @@ services:
       STATIC_FILES: http://static-files
       AN_WEBSITE: http://an-website:8080
     ports:
+      # I would suggest forwarding the ports using firewall-cmd:
+      # firewall-cmd --add-forward-port=port=80:proto=tcp:toport=1610
+      # firewall-cmd --add-forward-port=port=443:proto=tcp:toport=1611
+      # firewall-cmd --add-forward-port=port=443:proto=udp:toport=1611
+      # firewall-cmd --add-rich-rule='rule family=ipv6 forward-port to-port=1610 protocol=tcp port=80'
+      # firewall-cmd --add-rich-rule='rule family=ipv6 forward-port to-port=1611 protocol=tcp port=443'
+      # firewall-cmd --add-rich-rule='rule family=ipv6 forward-port to-port=1611 protocol=udp port=443'
+      # (make sure to run the commands with --permanent again to save these rules)
       - 1610:80
       - 1611:443
       - 1611:443/udp
@@ -56,8 +64,14 @@ volumes:
   caddy_data: {}
 
 networks:
-  website: {}
+  website:
+    enable_ipv4: true
+    enable_ipv6: true
   files:
+    enable_ipv4: true
+    enable_ipv6: true
     internal: true
   redis:
+    enable_ipv4: true
+    enable_ipv6: true
     internal: true
