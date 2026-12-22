@@ -1,41 +1,47 @@
 name: an-website
 services:
   an-website:
-    image: ghcr.io/asozialesnetzwerk/an-website:dev-alpine
+    image: ghcr.io/asozialesnetzwerk/an-website:dev
     command:
+      - --port=8080
+      - --ratelimits=1
+      - --bind-address=
+      - --behind-proxy=1
       - --redis-port=6379
       - --redis-host=redis
-      - --port=8080
+      - --redis-enabled=yes
     restart: always
     volumes:
       - .:/data
     depends_on:
       - redis
     networks:
-      website: {}
-      redis: {}
+      - website
+      - redis
 
   static-files:
     image: ghcr.io/asozialesnetzwerk/an-website-static-files:dev
     restart: always
     networks:
-      files: {}
+      - files
 
   redis:
-    image: ghcr.io/asozialesnetzwerk/redis-cell:nightly-alpine
+    image: ghcr.io/asozialesnetzwerk/redis-cell:nightly
     volumes:
-      - redis-data:/data
+      - redis_data:/data
     networks:
-      redis: {}
+      - redis
 
   caddy:
     image: ghcr.io/asozialesnetzwerk/an-website-reverse-proxy:dev
     environment:
-      DOMAIN: http://localhost:1610
-      STATIC_FILES: static-files
-      AN_WEBSITE: an-website:8080
+      DOMAIN: asozial.org
+      STATIC_FILES: http://static-files
+      AN_WEBSITE: http://an-website:8080
     ports:
-      - 1610:1610
+      - 1610:80
+      - 1611:443
+      - 1611:443/udp
     networks:
       - website
       - files
@@ -46,7 +52,7 @@ services:
       - caddy_data:/data
 
 volumes:
-  redis-data: {}
+  redis_data: {}
   caddy_data: {}
 
 networks:

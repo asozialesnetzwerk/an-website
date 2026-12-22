@@ -22,6 +22,7 @@ trusted_api_secrets = xyzzy
 under_attack = nope
 behind_proxy = nope
 #port = 
+#bind_address = 
 #unix_socket_path = 
 processes = -1
 supervise = nope

@@ -99,4 +99,4 @@ WORKDIR /data
 VOLUME /data
 EXPOSE 8888
 ENTRYPOINT ["/venv/bin/an-website"]
-CMD ["--port=8888", "--unix-socket-path=/data"]
+CMD ["--port=8888", "--unix-socket-path=/data", "--bind-address="]

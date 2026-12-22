@@ -1003,13 +1003,19 @@ def main(  # noqa: C901  # pragma: no cover
     socket_factories: list[Callable[[], Iterable[socket]]] = []
 
     port = config.getint("GENERAL", "PORT", fallback=None)
+    bind_address = config.get("GENERAL", "BIND_ADDRESS", fallback=None)
 
     if port:
         socket_factories.append(
             partial(
                 bind_sockets,
                 port,
-                "localhost" if behind_proxy else "",
+                # I want to be behind proxy and bind on everything
+                (
+                    ("localhost" if behind_proxy else "")
+                    if bind_address is None
+                    else bind_address
+                ),
             )
         )
 
