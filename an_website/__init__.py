@@ -28,8 +28,6 @@ from multiprocessing_importlib_resources import files
 
 from . import fake_orjson as orjson
 
-sys.modules["orjson"] = orjson
-
 try:
     from pytest_is_running import is_running as pytest_is_running
 except ModuleNotFoundError:

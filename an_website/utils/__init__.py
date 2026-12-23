@@ -15,11 +15,10 @@
 
 import sys
 
-from an_website.utils.static_file_from_traversable import (
+from .. import DIR as ROOT_DIR
+from ..utils.static_file_from_traversable import (
     TraversableStaticFileHandler,
 )
-
-from .. import DIR as ROOT_DIR
 from .utils import ModuleInfo
 
 

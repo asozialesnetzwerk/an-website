@@ -16,11 +16,10 @@
 import time
 from typing import Final
 
-import orjson as json
 from tornado.httpclient import AsyncHTTPClient
 from tornado.web import HTTPError
 
-from .. import CA_BUNDLE_PATH
+from .. import CA_BUNDLE_PATH, fake_orjson as json
 from ..utils.request_handler import APIRequestHandler, HTMLRequestHandler
 from ..utils.utils import ModuleInfo
 

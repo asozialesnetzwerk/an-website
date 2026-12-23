@@ -17,13 +17,12 @@ import logging
 from datetime import timedelta
 from typing import Any, ClassVar, Final, cast
 
-import orjson as json
 from elasticsearch import AsyncElasticsearch
 from elasticsearch.exceptions import NotFoundError
 from elasticsearch.helpers import async_bulk
 from tornado.web import HTTPError
 
-from .. import EVENT_ELASTICSEARCH, ORJSON_OPTIONS
+from .. import EVENT_ELASTICSEARCH, ORJSON_OPTIONS, fake_orjson as json
 from ..utils.request_handler import APIRequestHandler
 from ..utils.utils import ModuleInfo, Permission
 

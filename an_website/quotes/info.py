@@ -18,12 +18,11 @@ from datetime import datetime, timedelta, timezone
 from typing import Final, cast
 from urllib.parse import quote as quote_url
 
-import orjson as json
 import regex
 from tornado.httpclient import AsyncHTTPClient, HTTPClientError
 from tornado.web import HTTPError
 
-from .. import CA_BUNDLE_PATH, EVENT_REDIS
+from .. import CA_BUNDLE_PATH, EVENT_REDIS, fake_orjson as json
 from ..utils.request_handler import HTMLRequestHandler
 from .utils import get_author_by_id, get_quote_by_id, get_wrong_quotes
 

@@ -13,7 +13,7 @@
 
 """The tests for Jason."""
 
-import orjson as json
+from an_website import fake_orjson as json
 
 from . import WRONG_QUOTE_DATA
 

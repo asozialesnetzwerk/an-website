@@ -35,8 +35,10 @@ else:
 
         def __instancecheck__(cls, instance: object) -> bool:
             """Only bool should be an instance of the protocol."""
+            # pylint: disable-next=unidiomatic-typecheck
             return type(instance) is bool
 
+    # pylint: disable-next=too-few-public-methods
     class Boolean(metaclass=_BooleanMeta):
         """Custom boolean type for decoding."""
 
@@ -45,13 +47,13 @@ else:
             raise NotImplementedError("Instantiating Boolean is not allowed.")
 
 
-def _dec_hook[T](type_: type[T], object: object, /) -> bool:
+def _dec_hook[T](type_: type[T], obj: object, /) -> bool:
     """Decoding hook to parse bools."""
     if type_ is Boolean and isinstance(  # type: ignore[comparison-overlap]
-        object, str
+        obj, str
     ):  # type: ignore[unreachable]
         with contextlib.suppress(ValueError):  # type: ignore[unreachable]
-            return str_to_bool(object)
+            return str_to_bool(obj)
 
     raise NotImplementedError()
 

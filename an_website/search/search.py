@@ -17,10 +17,9 @@ import asyncio
 import logging
 from typing import Any, Final, Literal, TypeAlias, cast
 
-import orjson as json
 from typed_stream import Stream
 
-from .. import NAME
+from .. import NAME, fake_orjson as json
 from ..quotes.utils import (
     Author,
     Quote,

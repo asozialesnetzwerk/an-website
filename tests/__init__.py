@@ -55,7 +55,6 @@ from typing import Any, Final
 from urllib.parse import parse_qsl, urlsplit
 from zoneinfo import ZoneInfo
 
-import orjson as json
 import pytest
 import regex
 import time_machine as tm
@@ -68,7 +67,14 @@ from tornado.httpclient import AsyncHTTPClient, HTTPClientError, HTTPResponse
 from tornado.web import Application
 
 # pylint: disable-next=ungrouped-imports
-from an_website import EVENT_ELASTICSEARCH, EVENT_REDIS, NAME, UPTIME, main
+from an_website import (
+    EVENT_ELASTICSEARCH,
+    EVENT_REDIS,
+    NAME,
+    UPTIME,
+    fake_orjson as json,
+    main,
+)
 from an_website.emoji_chat.chat import subscribe_to_redis_channel
 from an_website.quotes import utils as quote_utils
 from an_website.utils import elasticsearch_setup

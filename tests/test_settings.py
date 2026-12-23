@@ -18,8 +18,9 @@ import urllib.parse
 from http.cookies import SimpleCookie
 from urllib.parse import urlencode
 
-import orjson as json
 from lxml.html.html5parser import HTMLParser
+
+from an_website import fake_orjson as json
 
 from . import (  # noqa: F401  # pylint: disable=unused-import
     FetchCallable,

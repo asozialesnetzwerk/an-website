@@ -93,7 +93,9 @@ async def _request_and_parse(
     if isinstance(response["result"], tuple):
         assert len(response["result"]) == 2
         assert isinstance(response["result"][0], str)
-        assert isinstance(response["result"][1], bytes | None)
+        assert isinstance(
+            response["result"][1], bytes | None
+        ), f"{response["result"][1]!r}"
         if isinstance(response["result"][1], bytes):
             result = list(response["result"])
             result[1] = loads(result[1])

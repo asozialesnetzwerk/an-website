@@ -20,10 +20,9 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Final
 
-import orjson as json
 import regex
 
-from .. import DIR as ROOT_DIR
+from .. import DIR as ROOT_DIR, fake_orjson as json
 from ..utils.fix_static_path_impl import hash_file
 from ..utils.utils import freeze_dict, name_to_id, replace_umlauts, size_of_file
 

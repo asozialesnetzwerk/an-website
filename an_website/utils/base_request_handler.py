@@ -46,7 +46,6 @@ from zoneinfo import ZoneInfo
 import elasticapm
 import html2text
 import msgspec
-import orjson as json
 import regex
 import tornado.web
 from accept_types import get_best_match  # type: ignore[import-untyped]
@@ -75,6 +74,7 @@ from .. import (
     GH_REPO_URL,
     NAME,
     ORJSON_OPTIONS,
+    fake_orjson as json,
     pytest_is_running,
 )
 from .decorators import is_authorized
@@ -456,9 +456,7 @@ class BaseRequestHandler(_RequestHandler):
             if self.now.timetuple()[2:0:-1] == (1, 4):
                 yaml_subset = True
             else:
-                return lambda spam: msgspec.yaml.encode(
-                    spam,
-                )
+                return msgspec.yaml.encode
 
         if yaml_subset:
             option = ORJSON_OPTIONS

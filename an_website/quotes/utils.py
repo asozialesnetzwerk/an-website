@@ -36,7 +36,6 @@ from urllib.parse import urlencode
 
 import dill  # type: ignore[import-untyped]  # nosec: B403
 import elasticapm
-import orjson as json
 import typed_stream
 from redis.asyncio import Redis
 from tornado.httpclient import AsyncHTTPClient
@@ -50,6 +49,7 @@ from .. import (
     EVENT_SHUTDOWN,
     NAME,
     ORJSON_OPTIONS,
+    fake_orjson as json,
 )
 from ..utils.request_handler import HTMLRequestHandler
 from ..utils.utils import ModuleInfo, Permission, ratelimit

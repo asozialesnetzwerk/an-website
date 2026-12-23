@@ -24,12 +24,9 @@ from logging import LogRecord
 from pathlib import Path
 from typing import Never
 
-import orjson as json
 from tornado.httpclient import AsyncHTTPClient
 
-from an_website import DIR as AN_WEBSITE_DIR
-
-from .. import CA_BUNDLE_PATH
+from .. import CA_BUNDLE_PATH, DIR as AN_WEBSITE_DIR, fake_orjson as json
 
 HOME: str = Path("~/").expanduser().as_posix().rstrip("/")
 

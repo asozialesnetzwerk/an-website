@@ -21,13 +21,19 @@ import time
 from collections.abc import Awaitable, Iterable, Mapping
 from typing import Any, Final, Literal
 
-import orjson as json
 from emoji import EMOJI_DATA, demojize, emoji_list, emojize, purely_emoji
 from redis.asyncio import Redis
 from tornado.web import Application, HTTPError
 from tornado.websocket import WebSocketHandler
 
-from .. import EPOCH_MS, EVENT_REDIS, EVENT_SHUTDOWN, NAME, ORJSON_OPTIONS
+from .. import (
+    EPOCH_MS,
+    EVENT_REDIS,
+    EVENT_SHUTDOWN,
+    NAME,
+    ORJSON_OPTIONS,
+    fake_orjson as json,
+)
 from ..utils.base_request_handler import BaseRequestHandler
 from ..utils.request_handler import APIRequestHandler, HTMLRequestHandler
 from ..utils.utils import Permission, ratelimit

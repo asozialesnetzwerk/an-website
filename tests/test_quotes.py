@@ -16,10 +16,10 @@
 import urllib.parse
 from io import BytesIO
 
-import orjson as json
 import qoi_rs
 from PIL import Image
 
+from an_website import fake_orjson as json
 from an_website.quotes import create, utils as quotes
 from an_website.quotes.image import CONTENT_TYPES, FILE_EXTENSIONS
 

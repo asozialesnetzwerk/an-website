@@ -17,12 +17,12 @@ from base64 import b64encode
 from datetime import datetime
 
 import msgspec
-import orjson as json
 import pytest
 import regex
 import tornado.web
 from time_machine import travel
 
+from an_website import fake_orjson as json
 from an_website.swapped_words import config_file as sw_config, swap
 
 from . import (  # noqa: F401  # pylint: disable=unused-import
