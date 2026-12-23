@@ -21,7 +21,7 @@ from typing import ClassVar, Final
 from tornado.web import HTTPError, MissingArgumentError
 
 from .. import DIR as ROOT_DIR
-from ..utils.data_parsing import parse_args
+from ..utils.data_parsing import Boolean, parse_args
 from ..utils.request_handler import APIRequestHandler, HTMLRequestHandler
 from .config_file import InvalidConfigError, SwappedWordsConfig
 
@@ -53,9 +53,9 @@ class SwArgs:
 
     text: str = ""
     config: None | str = None
-    reset: bool = False
-    return_config: bool = False
-    minify_config: bool = False
+    reset: Boolean = False
+    return_config: Boolean = False
+    minify_config: Boolean = False
 
     def validate(self) -> None:
         """Validate the given data."""
@@ -142,6 +142,7 @@ class SwappedWordsAPI(APIRequestHandler):
     async def get(self, *, head: bool = False, args: SwArgs) -> None:
         """Handle GET requests to the swapped words API."""
         # pylint: disable=unused-argument
+        print(args)
         try:
             sw_config = (
                 DEFAULT_CONFIG
@@ -154,7 +155,7 @@ class SwappedWordsAPI(APIRequestHandler):
                     text=args.text,
                     return_config=True,
                     minify_config=args.minify_config,
-                    config=sw_config.to_config_str(args.minify_config),
+                    config=sw_config.to_config_str(minified=args.minify_config),
                     replaced_text=sw_config.swap_words(args.text),
                 )
             return await self.finish_dict(

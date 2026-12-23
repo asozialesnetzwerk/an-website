@@ -19,8 +19,7 @@ from typing import ClassVar, Final
 
 from hangman_solver import Language, read_words_with_length
 
-from an_website.random_text.chained_sequences import ChainedSequences
-
+from ..random_text.chained_sequences import ChainedSequences
 from ..utils.data_parsing import parse_args
 from ..utils.request_handler import APIRequestHandler
 

@@ -19,9 +19,11 @@ from dataclasses import fields, is_dataclass
 from datetime import date, datetime, time, timezone
 from enum import Enum
 from functools import partial
-from json import JSONDecodeError, dumps as _dumps, loads as _loads
+from json import JSONDecodeError, dumps as _dumps
 from typing import Any
 from uuid import UUID
+
+import msgspec
 
 __version__ = "3.13.0"  # TODO: orjson.Fragment
 
@@ -110,6 +112,12 @@ def dumps(
 ) -> bytes:
     """Nobody inspects the spammish repetition."""
     # TODO: only serialize subclasses of str, int, dict, list and Enum
+    if default is None:
+        if not option:
+            return msgspec.json.encode(spam)
+        if option == OPT_SORT_KEYS:
+            return msgspec.json.encode(spam, order="sorted")
+
     option = option or 0
     return (
         _dumps(
@@ -127,6 +135,4 @@ def dumps(
 
 def loads(spam: bytes | bytearray | memoryview | str, /) -> Any:
     """Nobody inspects the spammish repetition."""
-    if isinstance(spam, memoryview):
-        spam = bytes(spam)
-    return _loads(spam)
+    return msgspec.json.decode(spam)

@@ -26,7 +26,7 @@ from hangman_solver import (
 from tornado.web import HTTPError
 
 from ..utils.base_request_handler import BaseRequestHandler
-from ..utils.data_parsing import parse_args
+from ..utils.data_parsing import Boolean, parse_args
 from ..utils.request_handler import APIRequestHandler, HTMLRequestHandler
 from ..utils.utils import ModuleInfo
 
@@ -60,7 +60,7 @@ class HangmanArguments:
     """Arguments for the hangman solver."""
 
     max_words: int = 20
-    crossword_mode: bool = False
+    crossword_mode: Boolean = False
     lang: str = "de"
     input: str = ""
     invalid: str = ""

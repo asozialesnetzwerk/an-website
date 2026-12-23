@@ -34,10 +34,9 @@ from tornado import httputil, iostream
 from tornado.web import GZipContentEncoding, HTTPError
 from typed_stream import Stream
 
-from an_website.utils.utils import freeze_dict, size_of_file
-
 from .base_request_handler import _RequestHandler
 from .static_file_handling import content_type_from_path
+from .utils import freeze_dict, size_of_file
 
 type Encoding = Literal["gz", "zst"]
 

@@ -16,13 +16,13 @@
 from base64 import b64encode
 from datetime import datetime
 
-import orjson as json
+import msgspec
 import pytest
 import regex
 import tornado.web
-import yaml
 from time_machine import travel
 
+from an_website import fake_orjson as json
 from an_website.swapped_words import config_file as sw_config, swap
 
 from . import (  # noqa: F401  # pylint: disable=unused-import
@@ -229,7 +229,7 @@ async def test_sw_html_request_handlers(
             "/vertauschte-woerter",
             method="POST",
             headers={"Content-Type": "application/yaml"},
-            body=yaml.dump(
+            body=msgspec.yaml.encode(
                 {"reset": "nope", "text": "text", "config": "abc <=> xyz"}
             ),
         )

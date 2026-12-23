@@ -19,10 +19,10 @@ import random
 import sys
 from email.message import Message
 
-import orjson as json
 import pytest
 from tornado.httpclient import AsyncHTTPClient
 
+from an_website import fake_orjson as json
 from an_website.contact import contact
 
 RESTMAIL_HOST = os.environ.get("RESTMAIL_HOST", "https://restmail.net").rstrip(

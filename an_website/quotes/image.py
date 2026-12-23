@@ -34,14 +34,13 @@ from PIL.Image import new as create_empty_image
 from tornado.web import HTTPError
 from typed_stream import Stream
 
-from an_website.utils.utils import freeze_dict
-
 from .. import EPOCH
 from ..utils import static_file_handling
 from ..utils.emoji import (
     split_text_into_emoji_and_non_emoji_parts,
     text_contains_emoji,
 )
+from ..utils.utils import freeze_dict
 from .utils import (
     DIR,
     QuoteReadyCheckHandler,

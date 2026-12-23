@@ -18,6 +18,8 @@ import os
 import sys
 from os.path import abspath, dirname
 
+import msgspec
+
 from .redis_utils import redis_info
 
 # add parent dir to sys.path
@@ -53,11 +55,9 @@ from typing import Any, Final
 from urllib.parse import parse_qsl, urlsplit
 from zoneinfo import ZoneInfo
 
-import orjson as json
 import pytest
 import regex
 import time_machine as tm
-import yaml
 from blake3 import blake3
 from lxml import etree
 from lxml.html import document_fromstring
@@ -67,7 +67,14 @@ from tornado.httpclient import AsyncHTTPClient, HTTPClientError, HTTPResponse
 from tornado.web import Application
 
 # pylint: disable-next=ungrouped-imports
-from an_website import EVENT_ELASTICSEARCH, EVENT_REDIS, NAME, UPTIME, main
+from an_website import (
+    EVENT_ELASTICSEARCH,
+    EVENT_REDIS,
+    NAME,
+    UPTIME,
+    fake_orjson as json,
+    main,
+)
 from an_website.emoji_chat.chat import subscribe_to_redis_channel
 from an_website.quotes import utils as quote_utils
 from an_website.utils import elasticsearch_setup
@@ -475,7 +482,7 @@ def assert_valid_yaml_response(
 ) -> Any:
     """Assert a valid YAML response with the given status code."""
     assert_valid_response(response, "application/yaml", codes)
-    parsed = yaml.full_load(response.body)
+    parsed = msgspec.yaml.decode(response.body)
     assert parsed
     return parsed
 

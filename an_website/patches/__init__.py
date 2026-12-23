@@ -15,7 +15,6 @@
 """Patches that improve everything."""
 
 import http.client
-import json as stdlib_json  # pylint: disable=preferred-module
 from collections.abc import Callable
 from configparser import RawConfigParser
 from contextlib import suppress
@@ -28,11 +27,10 @@ from urllib.parse import urlsplit
 import certifi
 import defusedxml
 import jsonpickle  # type: ignore[import-untyped]
+import msgspec.yaml
 import multiprocessing_importlib_resources
-import orjson
 import pycurl
 import tornado.httputil
-import yaml
 from emoji import EMOJI_DATA
 from pillow_jxl import JpegXLImagePlugin  # noqa: F401
 from setproctitle import setthreadtitle
@@ -47,8 +45,8 @@ from tornado.httputil import (
 from tornado.log import gen_log
 from tornado.web import GZipContentEncoding, RequestHandler
 
-from .. import CA_BUNDLE_PATH, MEDIA_TYPES
-from . import braille, json  # noqa: F401  # pylint: disable=reimported
+from .. import CA_BUNDLE_PATH, MEDIA_TYPES, fake_orjson as orjson
+from . import braille  # noqa: F401
 
 
 def apply() -> None:
@@ -58,7 +56,6 @@ def apply() -> None:
     patch_configparser()
     patch_emoji()
     patch_http()
-    patch_json()
     patch_jsonpickle()
     patch_threading()
     patch_xml()
@@ -131,20 +128,11 @@ def patch_http() -> None:
     http.client.responses[420] = "Enhance Your Calm"
 
 
-def patch_json() -> None:
-    """Replace json with orjson."""
-    if getattr(stdlib_json, "_omegajson", False):
-        return
-    stdlib_json.dumps = json.dumps
-    stdlib_json.dump = json.dump  # type: ignore[assignment]
-    stdlib_json.loads = json.loads  # type: ignore[assignment]
-    stdlib_json.load = json.load
-
-
 def patch_jsonpickle() -> None:
     """Make jsonpickle return bytes."""
-    jsonpickle.load_backend("orjson")
-    jsonpickle.set_preferred_backend("orjson")
+    backend = "an_website.fake_orjson"
+    assert jsonpickle.load_backend(backend)
+    jsonpickle.set_preferred_backend(backend)
     jsonpickle.enable_fallthrough(False)
 
 
@@ -207,7 +195,7 @@ def patch_tornado_arguments() -> None:  # noqa: C901
                 )
                 return
             try:
-                spam = yaml.safe_load(body)
+                spam = msgspec.yaml.decode(body)
             except Exception as exc:
                 raise HTTPInputError(f"Invalid YAML body: {exc}") from exc
             if not isinstance(spam, dict):

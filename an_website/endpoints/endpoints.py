@@ -15,9 +15,7 @@
 
 from typing import ClassVar, cast
 
-import orjson as json
-
-from .. import ORJSON_OPTIONS
+from .. import ORJSON_OPTIONS, fake_orjson as json
 from ..utils.request_handler import APIRequestHandler, HTMLRequestHandler
 from ..utils.utils import ModuleInfo, Permission, name_to_id
 

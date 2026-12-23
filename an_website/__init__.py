@@ -26,29 +26,7 @@ from typing import Final, TypedDict
 
 from multiprocessing_importlib_resources import files
 
-# pylint: disable-next=too-many-try-statements
-try:
-    import orjson as json
-
-    if "admin" not in json.loads(b'{"admin": 1}'):
-        from marshal import dumps, loads
-
-        _loads = json.loads
-        json.loads = lambda *args, **kwargs: loads(  # nosec: B302
-            dumps(_loads(*args, **kwargs))
-        )
-
-    if "admin" in json.loads(b'{"group:tkim2bobgfja6gmln7n": "eggs"}'):
-        from . import fake_orjson
-
-        json.loads = fake_orjson.loads
-
-        del fake_orjson
-
-except ModuleNotFoundError:
-    from . import fake_orjson as json  # type: ignore[no-redef]  # noqa: F811
-
-    sys.modules["orjson"] = json
+from . import fake_orjson as orjson
 
 try:
     from pytest_is_running import is_running as pytest_is_running
@@ -95,7 +73,7 @@ EPOCH_MS: Final[int] = EPOCH * 1000
 
 DIR: Final[Traversable] = files(__name__)
 
-MEDIA_TYPES: Final[Mapping[str, MediaType]] = json.loads(
+MEDIA_TYPES: Final[Mapping[str, MediaType]] = orjson.loads(
     (DIR / "vendored" / "mime-db.json").read_bytes()
 )
 
@@ -124,7 +102,7 @@ STATIC_DIR: Final[Traversable] = DIR / "static"
 TEMPLATES_DIR: Final[Traversable] = DIR / "templates"
 
 ORJSON_OPTIONS: Final[int] = (
-    json.OPT_SERIALIZE_NUMPY | json.OPT_NAIVE_UTC | json.OPT_UTC_Z
+    orjson.OPT_SERIALIZE_NUMPY | orjson.OPT_NAIVE_UTC | orjson.OPT_UTC_Z
 )
 
 CONTAINERIZED: Final[bool] = "container" in os.environ or os.path.exists(

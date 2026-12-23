@@ -28,7 +28,7 @@ from tornado.web import HTTPError
 from typed_stream import Stream
 
 from .. import DIR as ROOT_DIR
-from ..utils.data_parsing import parse_args
+from ..utils.data_parsing import Boolean, parse_args
 from ..utils.emoji import text_contains_emoji
 from ..utils.request_handler import APIRequestHandler
 from ..utils.utils import ModuleInfo
@@ -81,7 +81,7 @@ class Arguments:
     """The arguments for the commitment API."""
 
     hash: str | None = None
-    require_emoji: bool = False
+    require_emoji: Boolean = False
 
 
 class CommitmentAPI(APIRequestHandler):

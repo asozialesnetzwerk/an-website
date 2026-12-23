@@ -23,11 +23,10 @@ from pathlib import Path
 from typing import Final
 
 import defity
-import orjson as json
 import tornado.web
 from openmoji_dist import get_openmoji_data
 
-from .. import DIR as ROOT_DIR, STATIC_DIR
+from .. import DIR as ROOT_DIR, STATIC_DIR, fake_orjson as json
 from .fix_static_path_impl import (
     create_file_hashes_dict,
     fix_static_path_impl,

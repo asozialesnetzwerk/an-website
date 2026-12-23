@@ -17,15 +17,13 @@ import logging
 from collections.abc import Awaitable, Callable
 from typing import Final, Literal, TypeAlias, TypedDict, cast
 
-import orjson
 from elastic_transport import ObjectApiResponse
 from elasticsearch import AsyncElasticsearch, NotFoundError
 from tornado.web import Application
 
-from an_website.utils.elastic_transport_async_http_node import TornadoAsyncNode
-
-from .. import CA_BUNDLE_PATH, DIR
+from .. import CA_BUNDLE_PATH, DIR, fake_orjson as orjson
 from .better_config_parser import BetterConfigParser
+from .elastic_transport_async_http_node import TornadoAsyncNode
 from .fix_static_path_impl import recurse_directory
 from .utils import none_to_default
 
