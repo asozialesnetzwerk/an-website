@@ -30,7 +30,6 @@ load-plugins=
 extension-pkg-allow-list=
     blake3,
     lxml,
-    orjson,
     pycurl,
 recursive=yes
 py-version=3.14
@@ -71,7 +70,7 @@ include-naming-hint=yes
 
 [IMPORTS]
 preferred-modules=
-    json:orjson,
+    json:msgspec.json,
     re:regex,
     xml:defusedxml,
 

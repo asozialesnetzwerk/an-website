@@ -18,6 +18,8 @@ import os
 import sys
 from os.path import abspath, dirname
 
+import msgspec
+
 from .redis_utils import redis_info
 
 # add parent dir to sys.path
@@ -57,7 +59,6 @@ import orjson as json
 import pytest
 import regex
 import time_machine as tm
-import yaml
 from blake3 import blake3
 from lxml import etree
 from lxml.html import document_fromstring
@@ -475,7 +476,7 @@ def assert_valid_yaml_response(
 ) -> Any:
     """Assert a valid YAML response with the given status code."""
     assert_valid_response(response, "application/yaml", codes)
-    parsed = yaml.full_load(response.body)
+    parsed = msgspec.yaml.decode(response.body)
     assert parsed
     return parsed
 

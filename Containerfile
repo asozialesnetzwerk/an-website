@@ -59,7 +59,6 @@ RUN <<EOF
     python -m venv venv
     /venv/bin/pip install /tmp/UltraDict-*.whl
     /venv/bin/pip install git+https://github.com/pypy/pyrepl.git@502bcf766e22b7d3898ed318f4a02d575804eb6f
-    /venv/bin/pip install git+https://codeberg.org/Joshix/orjson@2fff1df0006b34260a6f2869dbe20f013d330894
     if [ ! "${VARIANT}" = "alpine" ]
     then
         export PYCURL_SSL_LIBRARY=gnutls

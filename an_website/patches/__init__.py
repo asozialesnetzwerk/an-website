@@ -28,11 +28,11 @@ from urllib.parse import urlsplit
 import certifi
 import defusedxml
 import jsonpickle  # type: ignore[import-untyped]
+import msgspec.yaml
 import multiprocessing_importlib_resources
 import orjson
 import pycurl
 import tornado.httputil
-import yaml
 from emoji import EMOJI_DATA
 from pillow_jxl import JpegXLImagePlugin  # noqa: F401
 from setproctitle import setthreadtitle
@@ -207,7 +207,7 @@ def patch_tornado_arguments() -> None:  # noqa: C901
                 )
                 return
             try:
-                spam = yaml.safe_load(body)
+                spam = msgspec.yaml.decode(body)
             except Exception as exc:
                 raise HTTPInputError(f"Invalid YAML body: {exc}") from exc
             if not isinstance(spam, dict):

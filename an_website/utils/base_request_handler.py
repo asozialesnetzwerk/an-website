@@ -45,10 +45,10 @@ from zoneinfo import ZoneInfo
 
 import elasticapm
 import html2text
+import msgspec
 import orjson as json
 import regex
 import tornado.web
-import yaml
 from accept_types import get_best_match  # type: ignore[import-untyped]
 from ansi2html import Ansi2HTMLConverter
 from bs4 import BeautifulSoup
@@ -456,9 +456,8 @@ class BaseRequestHandler(_RequestHandler):
             if self.now.timetuple()[2:0:-1] == (1, 4):
                 yaml_subset = True
             else:
-                return lambda spam: yaml.dump(
+                return lambda spam: msgspec.yaml.encode(
                     spam,
-                    width=self.get_int_argument("yaml_width", 80, min_=80),
                 )
 
         if yaml_subset:
